@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: online-catering-reservation-system
+    runtime: docker
+    plan: free
+    healthCheckPath: /health.php
+    envVars:
+      - key: DB_DRIVER
+        value: d1
+      - key: D1_ACCOUNT_ID
+        sync: false
+      - key: D1_DATABASE_ID
+        sync: false
+      - key: D1_API_TOKEN
+        sync: false
+      - key: APP_URL
+        sync: false
