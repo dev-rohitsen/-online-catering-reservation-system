@@ -16,15 +16,19 @@
             <hr>
             <form action="" id="login-form">
                 <div class="form-group">
-                    <label for="" class="control-label">Email</label>
-                    <input type="email" class="form-control form" name="email" required>
+                    <label for="" class="control-label">Email or Username</label>
+                    <input type="text" class="form-control form" name="email" required>
                 </div>
                 <div class="form-group">
                     <label for="" class="control-label">Password</label>
                     <input type="password" class="form-control form" name="password" required>
                 </div>
-                <div class="form-group d-flex justify-content-between">
-                    <a href="javascript:void()" id="create_account">Create Account</a>
+                <div class="form-group d-flex justify-content-between align-items-center">
+                    <div>
+                        <a href="javascript:void()" id="create_account">Create Account</a>
+                        <span class="mx-1 text-muted">|</span>
+                        <a href="<?php echo base_url ?>admin/login.php">Admin Login</a>
+                    </div>
                     <button class="btn btn-primary btn-flat">Login</button>
                 </div>
             </form>
@@ -55,7 +59,11 @@
                     if(typeof resp == 'object' && resp.status == 'success'){
                         alert_toast("Login Successfully",'success')
                         setTimeout(function(){
-                            location.reload()
+                            if(resp.redirect){
+                                location.href = _base_url_ + resp.redirect
+                            }else{
+                                location.reload()
+                            }
                         },2000)
                     }else if(resp.status == 'incorrect'){
                         var _err_el = $('<div>')

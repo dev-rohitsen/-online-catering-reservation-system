@@ -41,17 +41,31 @@ class Login extends DBConnection {
 	}
 	function login_user(){
 		extract($_POST);
-		$safe_email = $this->conn->real_escape_string($email ?? '');
+		$identifier = $this->conn->real_escape_string(trim($email ?? ''));
 		$hashed_pw = md5($password ?? '');
-		$qry = $this->conn->query("SELECT * from clients where email = '{$safe_email}' and password = '{$hashed_pw}' ");
+		$qry = $this->conn->query("SELECT * from clients where email = '{$identifier}' and password = '{$hashed_pw}' ");
 		if($qry && $qry->num_rows > 0){
 			foreach($qry->fetch_array() as $k => $v){
-				$this->settings->set_userdata($k,$v);
+				if(!is_numeric($k)){
+					$this->settings->set_userdata($k,$v);
+				}
 			}
 			$this->settings->set_userdata('login_type',1);
-		$resp['status'] = 'success';
+			$resp['status'] = 'success';
 		}else{
-		$resp['status'] = 'incorrect';
+			$admin_qry = $this->conn->query("SELECT * from users where username = '{$identifier}' and password = '{$hashed_pw}' ");
+			if($admin_qry && $admin_qry->num_rows > 0){
+				foreach($admin_qry->fetch_array() as $k => $v){
+					if(!is_numeric($k) && $k != 'password'){
+						$this->settings->set_userdata($k,$v);
+					}
+				}
+				$this->settings->set_userdata('login_type',1);
+				$resp['status'] = 'success';
+				$resp['redirect'] = 'admin/';
+			}else{
+				$resp['status'] = 'incorrect';
+			}
 		}
 		if($this->conn->error){
 			$resp['status'] = 'failed';
